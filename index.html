@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>رفيق الذاكرين - النسخة الاحترافية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@300;500;800&display=swap" rel="stylesheet">
+       
+    <style>
+        :root {
+            /* لوحة ألوان روحانية عصرية */
+            --primary: #00695c;       /* أخضر داكن */
+            --secondary: #b2dfdb;     /* سماوي فاتح */
+            --accent: #fbc02d;        /* ذهبي للألفيات */
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --text-main: #263238;
+            --circle-bg: #e0e0e0;
+            --shadow-soft: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* === 1. الهيدر المتطور === */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        /* حاوية الإشعارات في أعلى اليمين */
+.dua-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none; /* يسمح بالضغط من خلاله إذا كان فارغاً */
+}
+
+/* شكل بطاقة الدعاء */
+.dua-toast {
+    background: linear-gradient(135deg, #fff, #f0f4c3); /* خلفية بيضاء مائلة للأصفر الفاتح */
+    color: #33691e; /* نص أخضر غامق */
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    border-right: 5px solid #827717; /* خط جانبي ملون */
+    font-family: 'Amiri', serif;
+    font-size: 1.1rem;
+    min-width: 250px;
+    max-width: 300px;
+    cursor: pointer;
+    pointer-events: all; /* تفعيل الضغط */
+    
+    /* الأنيميشن (النَفْزَة) */
+    animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    transition: transform 0.2s, opacity 0.5s;
+}
+
+.dua-toast:hover {
+    transform: scale(1.02); /* تكبير بسيط عند المرور */
+}
+
+/* حركة الدخول (القفزة) */
+@keyframes popIn {
+    0% { transform: translateX(100%) scale(0.5); opacity: 0; }
+    100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+/* حركة الخروج (الاختفاء) */
+.dua-toast.hide {
+    animation: fadeOut 0.5s forwards;
+}
+
+@keyframes fadeOut {
+    to { transform: translateX(100%); opacity: 0; }
+}
+
+        .zikr-selector {
+            width: 100%;
+            padding: 12px;
+            font-family: 'Amiri', serif;
+            font-size: 1.4rem;
+            color: var(--primary);
+            border: 2px solid var(--secondary);
+            border-radius: 15px;
+            background: white;
+            outline: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .zikr-selector:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0,105,92,0.2); }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #546e7a;
+        }
+
+        .milestone-badge {
+            background: var(--accent);
+            color: #3e2723;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: 0.5s;
+        }
+        .milestone-badge.active { opacity: 1; transform: translateY(0); }
+
+        /* === 2. منطقة العداد الدائري (القلب) === */
+        .main-stage {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            cursor: pointer; /* اليد تظهر هنا */
+        }
+
+        /* حاوية الدائرة SVG */
+        .progress-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            filter: drop-shadow(0 15px 25px rgba(0,105,92,0.15));
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .progress-container:active { transform: scale(0.95); }
+
+        /* الدوائر المرسومة */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s ease-out; /* حركة ناعمة جداً */
+            transform: rotate(-90deg); /* البدء من الأعلى */
+            transform-origin: 50% 50%;
+        }
+
+        /* النصوص داخل الدائرة */
+        .inner-content {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .count-number {
+            font-size: 5.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+            font-variant-numeric: tabular-nums; /* ثبات الأرقام */
+        }
+
+        .count-label {
+            font-size: 1rem;
+            color: #78909c;
+            margin-top: 5px;
+        }
+
+        /* تأثير التموج */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 105, 92, 0.2);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+        /* === 3. أدوات التحكم السفلية === */
+        .controls {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-icon {
+            background: white;
+            border: none;
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            color: var(--primary);
+            transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-icon:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+
+        /* === 4. رسائل الألفية (Modal) === */
+        .celebration-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+            flex-direction: column; color: white; text-align: center;
+        }
+        .celebration-content h2 { font-family: 'Amiri'; font-size: 3rem; color: var(--accent); margin: 0; }
+        .celebration-content p { font-size: 1.5rem; }
+        .confetti { position: absolute; width: 10px; height: 10px; background: #f00; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+
+        /* تنسيق زر حصاد اليوم */
+        .daily-badge {
+            position: fixed;
+            top: 20px;
+            left: 20px; /* يظهر في أقصى اليسار */
+            background: linear-gradient(135deg, var(--primary), #004d40);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 200;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.2;
+            transition: transform 0.2s;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .daily-badge:active { transform: scale(0.95); }
+        .daily-badge:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+      
+
+        /* تنسيق صفوف الجدول */
+        .stat-row td { padding: 10px; border-bottom: 1px solid #f0f0f0; }
+        .stat-row:last-child td { border-bottom: none; }
+        .stat-name { font-weight: bold; color: #555; }
+        .stat-val { font-weight: bold; color: var(--primary); font-family: sans-serif; }
+        
+        @keyframes popUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+<div class="daily-badge" onclick="showDailyBreakdown()">
+        <span style="font-size:0.8rem; opacity:0.9">حصاد اليوم</span>
+        <strong style="font-size:1.4rem" id="dailyTotalNumber">0</strong>
+    </div>
+
+    <div id="dailyStatsModal" class="celebration-overlay" style="background:rgba(0,0,0,0.7); z-index:3000;">
+        <div style="background:white; width:90%; max-width:400px; padding:25px; border-radius:20px; position:relative; animation: popUp 0.3s ease;">
+            <button onclick="document.getElementById('dailyStatsModal').style.display='none'" style="position:absolute; left:15px; top:15px; background:none; border:none; font-size:1.5rem; cursor:pointer; color:#999;">✕</button>
+            
+            <h3 style="text-align:center; color:var(--primary); margin-top:0; border-bottom:2px solid #eee; padding-bottom:15px;">
+                📊 تفاصيل إنجاز اليوم
+            </h3>
+            
+            <table style="width:100%; text-align:right; border-collapse:collapse; margin-top:10px;" id="dailyBreakdownTable">
+                </table>
+
+            <div style="margin-top:20px; text-align:center; background:#f9f9f9; padding:10px; border-radius:10px;">
+                المجموع الكلي: <strong id="modalGrandTotal" style="color:var(--accent); font-size:1.2rem;">0</strong>
+            </div>
+        </div>
+    </div>
+<div id="duaContainer" class="dua-container"></div>
+
+    <div class="header">
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px; color:var(--primary); font-weight:bold;">
+            <div id="sessionTimer">00:00</div>
+            <div>رفيق الذاكرين</div>
+        </div>
+
+        <select id="zikrSelect" class="zikr-selector" onchange="switchZikrContext()">
+            <option value="salat">اللهم صلِّ على محمد</option>
+            <option value="istighfar">أستغفر الله العظيم</option>
+            <option value="tahlil">لا إله إلا الله</option>
+            <option value="hawqala">لا حول ولا قوة إلا بالله</option>
+            <option value="tasbih">سبحان الله وبحمده</option>
+        </select>
+        <div style="margin-top:10px; padding:8px; background:#e0f2f1; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.9rem; color:var(--primary);">⏳ مؤقت تنازلي:</span>
+            <div style="display:flex; gap:5px;">
+                <input type="number" id="countdownInput" placeholder="دقيقة" style="width:50px; text-align:center; border:1px solid #bbb; border-radius:5px;">
+                <button onclick="startCountdown()" style="background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">بدء</button>
+            </div>
+            <span id="countdownDisplay" style="font-weight:bold; color:#c62828; min-width:40px; text-align:left;">00:00</span>
+        </div>
+        
+        <div style="margin-top:15px; background:#f1f2f6; padding:10px; border-radius:10px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.9rem;">
+                <span>🎯 هدفي اليوم:</span>
+                <input type="number" id="targetInput" value="1000" style="width:60px; text-align:center; border:1px solid #ddd; border-radius:5px;" onchange="updateTarget()">
+            </div>
+            <div style="width:100%; height:8px; background:#ddd; border-radius:5px; overflow:hidden;">
+                <div id="targetBar" style="width:0%; height:100%; background:var(--accent); transition:width 0.5s;"></div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <span>مجموع الذكر الحالي: <strong id="totalZikrDisplay">0</strong></span>
+            <span id="milestoneBadge" class="milestone-badge">ألفية جديدة! 🏆</span>
+        </div>
+    </div>
+
+    <div class="main-stage" id="clickArea">
+        <div class="progress-container">
+            <svg class="progress-ring" width="260" height="260">
+                <circle class="progress-ring__bg" stroke="#eceff1" stroke-width="12" fill="white" r="110" cx="130" cy="130" />
+                <circle class="progress-ring__circle" stroke="var(--primary)" stroke-width="12" fill="transparent" r="110" cx="130" cy="130" stroke-linecap="round" />
+            </svg>
+            
+            <div class="inner-content">
+                <div class="count-number" id="counter">100</div>
+                <div class="count-label" id="motivationText">باقي للدورة</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls" onclick="event.stopPropagation()">
+        <button class="btn-icon" onclick="toggleSound()" title="الصوت">🔊</button>
+        <button class="btn-icon" onclick="manualAdd()" title="إضافة يدوية">➕</button>
+        <button class="btn-icon" onclick="resetZikr()" title="تصفير هذا الذكر">🔄</button>
+        <button class="btn-icon" onclick="exportData()" title="حفظ البيانات">💾</button>
+        <button class="btn-icon" onclick="toggleHistoryModal()" title="سجل الجلسات">📜</button>
+        <button class="btn-icon" onclick="manualSaveSession()" title="إنهاء الجلسة وحفظ السجل" style="background:#ffecb3; color:#ff6f00;">💾✅</button>
+    </div>
+
+    <div id="celebrationModal" class="celebration-overlay" onclick="closeCelebration()">
+        <div class="celebration-content">
+            <h2>مبارك!</h2>
+            <p>أتممت ألفية جديدة في هذا الذكر</p>
+            <p style="font-size: 1rem; color: #ccc">اضغط للمتابعة</p>
+        </div>
+    </div>
+    <div id="historyModal" class="celebration-overlay" style="background:rgba(255,255,255,0.95); color:#333; z-index:2000;">
+        <div style="width:90%; max-height:80vh; overflow-y:auto; background:white; padding:20px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.1);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="margin:0; color:var(--primary);">سجل الجلسات</h3>
+                <button onclick="document.getElementById('historyModal').style.display='none'" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">✕</button>
+            </div>
+            <table style="width:100%; text-align:right; font-size:0.9rem; border-collapse:collapse;" id="historyTable">
+                <tr style="background:var(--secondary); color:white;">
+                    <th style="padding:10px;">التاريخ</th>
+                    <th>الذكر</th>
+                    <th>العدد</th>
+                    <th>الوقت</th>
+                </tr>
+                </table>
+        </div>
+    </div>
+<script>
+    // === 1. إعدادات النظام وقاعدة البيانات ===
+    const CONFIG = {
+        cycleSize: 100,      // حجم الدورة الواحدة
+        radius: 110,         // نصف قطر الدائرة
+        soundEnabled: true
+    };
+
+    // قائمة الجمل التشجيعية
+    // قائمة الجمل التشجيعية الكبيرة (تظهر عشوائياً)
+    const QUOTES = [
+        "استمر، فالميزان يثقل!", 
+        "ذكر الله حياة للقلوب", 
+        "لا تتوقف، الملائكة تكتب",
+        "كل تسبيحة صدقة", 
+        "الله معك ويسمعك", 
+        "زاحم السيئات بالحسنات",
+        "دقائق من الذكر تساوي كنوزاً", 
+        "جنة عرضها السماوات والأرض تستحق",
+        "رطب لسانك بذكر الله", 
+        "يا باغي الخير أقبل",
+        "طوبى لمن وجد في صحيفته استغفاراً كثيراً",
+        "ألا بذكر الله تطمئن القلوب",
+        "سبق المفردون.. الذاكرون الله كثيراً",
+        "اجعل قلبك معلقاً بالله",
+        "خطوة أخرى نحو الرضا",
+        "امحُ ذنوبك الآن",
+        "هل صليت على النبي اليوم؟",
+        "كنز من كنوز الجنة: لا حول ولا قوة إلا بالله",
+        "استغل وقتك فالأنفاس معدودة",
+        "ذكر الله نور في الوجه",
+        "سعة في الرزق وراحة في البال",
+        "الله يحب الذاكرين",
+        "غراس الجنة: سبحان الله",
+        "أكمل.. الطريق قصير",
+        "لا يزال لسانك رطباً بذكر الله",
+        "همسة في الأرض، تُسمع في السماء",
+        "الذاكر حي، والغافل ميت",
+        "حصن نفسك بالذكر",
+        "فذكروني أذكركم",
+        "والذاكرين الله كثيراً والذاكرات",
+        "بشرى للصابرين الذاكرين",
+        "استغفر.. تُفتح لك الأبواب",
+        "الصلاة على النبي تفرج الهموم",
+        "أحب الكلام إلى الله: سبحان الله وبحمده",
+        "اثبت.. الأجر عظيم",
+        "لا تمل من طرق باب الله",
+        "نقي قلبك بالتسبيح",
+        "عطر فمك بالصلاة على الحبيب",
+        "الدنيا ساعة، اجعلها طاعة",
+        "كل دقيقة تقضيه في الذكر غنيمة",
+        "تزود.. فإن خير الزاد التقوى",
+        "ما خاب من ذكر ربه",
+        "اجعلها عادة لا عبادة مؤقتة",
+        "أقرب ما يكون العبد من ربه وهو ساجد.. أو ذاكر",
+        "جدد نيتك وأكمل",
+        "لعله استجيبت دعوتك الآن",
+        "التسبيح يزيل الهم",
+        "كن مع الله يكن معك",
+        "زد في الرصيد.. الحساب يوم القيامة",
+        "طهر صحيفتك بالاستغفار"
+    ];
+
+   // متغيرات التايمر
+    let sessionStartTime = Date.now();
+    
+    // --- (أضف دول هنا) ---
+    let sessionZikrTracker = {}; // عشان نحفظ أنواع الذكر المختلفة في الجلسة الواحدة
+    let countdownInterval;       // عشان التايمر التنازلي
+    // ---------------------
+
+    // بنية البيانات
+    let appData = {
+        activeZikr: 'salat',
+        zikrs: {
+            'salat': { current: 100, total: 0 },
+            'istighfar': { current: 100, total: 0 },
+            'tahlil': { current: 100, total: 0 },
+            'hawqala': { current: 100, total: 0 },
+            'tasbih': { current: 100, total: 0 }
+        },
+        
+        historyList: [], // إصلاح: تأكدنا من تسمية المصفوفة historyList
+        dailyArchive: [] // مخزن سجلات الأيام الكاملة
+    };
+    
+    
+
+    // عناصر الواجهة
+    const circle = document.querySelector('.progress-ring__circle');
+    const counterEl = document.getElementById('counter');
+    const totalEl = document.getElementById('totalZikrDisplay');
+    const motivationEl = document.getElementById('motivationText');
+    const selectEl = document.getElementById('zikrSelect');
+    
+    // إعداد الدائرة
+    const circumference = 2 * Math.PI * CONFIG.radius;
+    circle.style.strokeDasharray = `${circumference} ${circumference}`;
+    circle.style.strokeDashoffset = circumference;
+
+    // === 2. وظائف التشغيل الأساسية ===
+    function init() {
+        loadData();
+        
+        checkDateAndReset(); // <--- أضف هذا السطر هنا
+        // ... باقي الكود
+    
+        // التأكد من وجود المصفوفة في البيانات المحملة
+        if (!appData.historyList) appData.historyList = [];
+
+        selectEl.value = appData.activeZikr;
+        updateUI(false);
+        
+        // تشغيل التايمر
+        setInterval(() => {
+            const now = Date.now();
+            const diff = Math.floor((now - sessionStartTime) / 1000);
+            const m = Math.floor(diff / 60).toString().padStart(2, '0');
+            const s = (diff % 60).toString().padStart(2, '0');
+            const timerEl = document.getElementById('sessionTimer');
+            if(timerEl) timerEl.innerText = `${m}:${s}`;
+        }, 1000);
+
+        // تحديث التارجت عند البدء
+        updateTarget();
+    }
+
+    function switchZikrContext() {
+        appData.activeZikr = selectEl.value;
+        const stage = document.querySelector('.progress-container');
+        stage.style.opacity = '0';
+        stage.style.transform = 'scale(0.8)';
+        
+        setTimeout(() => {
+            updateUI(true);
+            updateTarget(); // تحديث التارجت عند تغيير الذكر
+            stage.style.opacity = '1';
+            stage.style.transform = 'scale(1)';
+        }, 300);
+
+        saveData();
+    }
+
+    // === 3. منطق الضغط والعد (تم دمج الوظائف هنا) ===
+    document.getElementById('clickArea').addEventListener('mousedown', (e) => handleInteraction(e.clientX, e.clientY));
+    document.body.onkeyup = (e) => { if(e.code === "Space") handleInteraction(window.innerWidth/2, window.innerHeight/2); };
+
+    function handleInteraction(x, y) {
+        const zikrKey = appData.activeZikr;
+        const zikrData = appData.zikrs[zikrKey];
+    // داخل دالة handleInteraction
+    
+    // ... (بعد الأكواد القديمة) ...
+    
+    // 1. زيادة عداد اليوم لهذا الذكر
+    if(!zikrData.todayCount) zikrData.todayCount = 0;
+    zikrData.todayCount++;
+    
+    // 2. تحديث الرقم في الزر العائم فوراً
+    updateDailyTotalDisplay();
+    
+    // ... (قبل حفظ البيانات saveData) ...
+
+        // 1. الصوت
+        if(CONFIG.soundEnabled) playSound('click');
+
+        // 2. المؤثرات
+        createRipple(x, y);
+
+        // 3. الحسابات
+        const oldTotal = zikrData.total;
+        zikrData.current--;
+        zikrData.total++;
+        // ... بعد سطر zikrData.total++;
+    
+    // --- (أضف الجزء ده) ---
+    // تسجيل نوع الذكر في الجلسة الحالية
+    if (!sessionZikrTracker[zikrKey]) sessionZikrTracker[zikrKey] = 0;
+    sessionZikrTracker[zikrKey]++;
+    // ---------------------
+
+        // التحقق من الألفية
+        if (Math.floor(zikrData.total / 1000) > Math.floor(oldTotal / 1000)) {
+            triggerAlfiyaCelebration();
+        }
+
+        // عند انتهاء الدورة (وصول للصفر)
+        if (zikrData.current <= 0) {
+            zikrData.current = CONFIG.cycleSize;
+            playSound('success');
+            circle.style.stroke = "#00e676";
+            setTimeout(() => circle.style.stroke = "var(--primary)", 300);
+            
+            // === إصلاح السجل: الحفظ التلقائي عند اكتمال 100 ===
+            addToHistory(selectEl.options[selectEl.selectedIndex].text, 100);
+        }
+
+        // === إصلاحات الميزات الجديدة ===
+        // تحديث التارجت مع كل ضغطة
+        updateTarget();
+
+        // إظهار جملة تشجيعية كل 15 ضغطة
+        if (zikrData.total % 15 === 0) {
+            showRandomQuote();
+        }
+
+        // 4. الحفظ والتحديث
+        saveData();
+        updateUI(true);
+    }
+
+    // === 4. تحديث الواجهة ===
+    function updateUI(animate) {
+        const data = appData.zikrs[appData.activeZikr];
+        counterEl.innerText = data.current;
+        totalEl.innerText = data.total;
+
+        const completed = CONFIG.cycleSize - data.current; 
+        const percent = completed / CONFIG.cycleSize;
+        const offset = circumference - (percent * circumference);
+        circle.style.strokeDashoffset = offset;
+
+        // إعادة النص الأصلي إذا لم يكن هناك جملة تشجيعية حالياً
+        if(motivationEl.innerText === "باقي للدورة" || motivationEl.innerText === "أكمل.. الله معك") {
+             updateMotivationText(data.current);
+        }
+    }
+
+    function updateMotivationText(num) {
+        // لا نقوم بالتحديث هنا إذا كانت هناك جملة تشجيعية نشطة
+        // يتم التحكم في هذا عبر دالة showRandomQuote
+    }
+
+    // === 5. الوظائف المساعدة والجديدة ===
+
+    // دالة التارجت (إصلاح النسبة المئوية)
+    function updateTarget() {
+        const targetInput = document.getElementById('targetInput');
+        const targetBar = document.getElementById('targetBar');
+        
+        if(targetInput && targetBar) {
+            const target = parseInt(targetInput.value) || 1000;
+            const currentTotal = appData.zikrs[appData.activeZikr].total;
+            
+            let percentage = (currentTotal / target) * 100;
+            if (percentage > 100) percentage = 100;
+            
+            targetBar.style.width = percentage + '%';
+            targetBar.style.background = percentage === 100 ? '#00e676' : 'var(--accent)';
+        }
+    }
+
+    // دالة الجمل التشجيعية
+    function showRandomQuote() {
+        const randomIndex = Math.floor(Math.random() * QUOTES.length);
+        motivationEl.innerText = QUOTES[randomIndex];
+        motivationEl.style.color = "var(--primary)";
+        motivationEl.style.fontWeight = "bold";
+        
+        setTimeout(() => {
+            motivationEl.innerText = "باقي للدورة"; 
+            motivationEl.style.color = "#78909c";
+            motivationEl.style.fontWeight = "normal";
+        }, 3000);
+    }
+
+    // دالة السجل (إصلاح الحفظ والعرض)
+    function addToHistory(zikrName, count) {
+        if (!appData.historyList) appData.historyList = [];
+        
+        const timerEl = document.getElementById('sessionTimer');
+        const duration = timerEl ? timerEl.innerText : "00:00";
+
+        const entry = {
+            date: new Date().toLocaleDateString('ar-EG'),
+            time: new Date().toLocaleTimeString('ar-EG'),
+            zikr: zikrName,
+            count: count,
+            duration: duration
+        };
+        
+        appData.historyList.unshift(entry);
+        // نحتفظ بآخر 50 سجل فقط لتخفيف المساحة
+        if(appData.historyList.length > 50) appData.historyList.pop();
+        
+        saveData();
+    }
+
+   function toggleHistoryModal() {
+    const modal = document.getElementById('historyModal');
+    const table = document.getElementById('historyTable');
+    
+    // مسح الجدول ما عدا العنوان
+    while (table.rows.length > 1) { table.deleteRow(1); }
+    
+    if (appData.historyList && appData.historyList.length > 0) {
+        appData.historyList.forEach(item => {
+            const row = table.insertRow();
+            // هنا التغيير: عرضنا item.details بدل item.zikr
+            // وغيرنا التنسيق عشان يستوعب الكلام الكتير
+            row.innerHTML = `
+                <td style="padding:10px; border-bottom:1px solid #eee; font-size:0.8rem;">
+                    ${item.date}<br>${item.time}
+                </td>
+                <td style="border-bottom:1px solid #eee; font-size:0.85rem; max-width:150px;">
+                    ${item.details || item.zikr} 
+                </td>
+                <td style="border-bottom:1px solid #eee; font-weight:bold; color:var(--primary);">${item.total || item.count}</td>
+                <td style="border-bottom:1px solid #eee; font-size:0.8rem; color:#777;">${item.duration}</td>
+            `;
+        });
+    } else {
+         const row = table.insertRow();
+         row.innerHTML = "<td colspan='4' style='text-align:center; padding:20px;'>لا يوجد سجلات</td>";
+    }
+    
+    modal.style.display = 'flex';
+}
+
+    // باقي الدوال (صوت، حفظ، إلخ)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        if (type === 'click') {
+            osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+        } else if (type === 'success') {
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+        } else if (type === 'celebrate') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.8);
+        }
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1);
+    }
+
+    function toggleSound() {
+        CONFIG.soundEnabled = !CONFIG.soundEnabled;
+        alert(CONFIG.soundEnabled ? "تم تفعيل الصوت" : "تم كتم الصوت");
+    }
+
+   function manualAdd() {
+    const val = prompt("إضافة عدد خارجي:");
+    if (val && parseInt(val) > 0) {
+        const zikrKey = appData.activeZikr;
+        const added = parseInt(val);
+        
+        // 1. التعديل الأساسي
+        appData.zikrs[zikrKey].total += added;
+        
+        // 2. (الإضافة الجديدة) تحديث حصاد اليوم
+        if(!appData.zikrs[zikrKey].todayCount) appData.zikrs[zikrKey].todayCount = 0;
+        appData.zikrs[zikrKey].todayCount += added;
+
+        // حساب الدورة
+        let remainder = added % CONFIG.cycleSize;
+        appData.zikrs[zikrKey].current -= remainder;
+        if (appData.zikrs[zikrKey].current <= 0) appData.zikrs[zikrKey].current += CONFIG.cycleSize;
+        
+        saveData();
+        updateUI(true);
+        updateTarget();
+        updateDailyTotalDisplay(); // تحديث الرقم العائم فوراً
+    }
+}
+
+    function resetZikr() {
+        if(confirm("تصفير العداد؟")) {
+            appData.zikrs[appData.activeZikr].total = 0;
+            appData.zikrs[appData.activeZikr].current = 100;
+            saveData();
+            updateUI(true);
+            updateTarget();
+        }
+    }
+
+    function createRipple(x, y) {
+        const ripple = document.createElement("div");
+        ripple.classList.add("ripple");
+        ripple.style.left = x + "px";
+        ripple.style.top = y + "px";
+        document.body.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+    }
+
+    function saveData() {
+        localStorage.setItem('tasbih_pro_data', JSON.stringify(appData));
+    }
+
+    function loadData() {
+        const saved = localStorage.getItem('tasbih_pro_data');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            appData = { ...appData, ...parsed, zikrs: { ...appData.zikrs, ...parsed.zikrs } };
+        }
+    }
+
+    function exportData() {
+        let txt = "=== نسخة احتياطية ===\n";
+        for (let [key, val] of Object.entries(appData.zikrs)) {
+            let option = document.querySelector(`option[value="${key}"]`);
+            let name = option ? option.innerText : key;
+            txt += `${name}: ${val.total}\n`;
+        }
+        const blob = new Blob([txt], {type: 'text/plain;charset=utf-8'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'Tasbih_Backup.txt';
+        link.click();
+    }
+
+    function triggerAlfiyaCelebration() {
+        const modal = document.getElementById('celebrationModal');
+        playSound('celebrate');
+        modal.style.display = 'flex';
+        for(let i=0; i<50; i++) {
+            const conf = document.createElement('div');
+            conf.className = 'confetti';
+            conf.style.left = Math.random() * 100 + 'vw';
+            conf.style.background = `hsl(${Math.random()*360}, 100%, 50%)`;
+            conf.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            modal.appendChild(conf);
+        }
+    }
+
+    function closeCelebration() {
+        const modal = document.getElementById('celebrationModal');
+        modal.style.display = 'none';
+        document.querySelectorAll('.confetti').forEach(c => c.remove());
+    }
+// === 1. دالة التحقق من التاريخ (لتصفير عداد اليوم إذا دخل يوم جديد) ===
+    function checkDateAndReset() {
+        const todayStr = new Date().toLocaleDateString('ar-EG');
+        
+        // لو مفيش تاريخ محفوظ أو التاريخ اتغير
+        if (appData.lastActiveDate !== todayStr) {
+            // تصفير عدادات "اليوم" لكل الأذكار
+            for (let key in appData.zikrs) {
+                appData.zikrs[key].todayCount = 0; // خاصية جديدة للعد اليومي
+            }
+            appData.lastActiveDate = todayStr;
+            saveData();
+        }
+        updateDailyTotalDisplay();
+    }
+
+    // === 2. دالة تحديث الرقم الظاهر في الزر العائم ===
+    function updateDailyTotalDisplay() {
+        let totalToday = 0;
+        for (let key in appData.zikrs) {
+            // نجمع عدادات اليوم لكل الأذكار
+            totalToday += (appData.zikrs[key].todayCount || 0);
+        }
+        document.getElementById('dailyTotalNumber').innerText = totalToday;
+    }
+
+    // === 3. دالة إظهار النافذة المنبثقة (التفاصيل) ===
+    function showDailyBreakdown() {
+    const table = document.getElementById('dailyBreakdownTable');
+    table.innerHTML = ""; 
+    let grandTotal = 0;
+    
+    // 1. حساب الوقت الكلي لليوم
+    const totalTimeToday = calculateTodayTotalTime();
+
+    // 2. ملء الجدول
+    for (let key in appData.zikrs) {
+        const count = appData.zikrs[key].todayCount || 0;
+        if (count > 0) { 
+            let option = document.querySelector(`option[value="${key}"]`);
+            let name = option ? option.innerText : key;
+
+            table.innerHTML += `
+                <tr class="stat-row">
+                    <td class="stat-name">${name}</td>
+                    <td class="stat-val">${count}</td>
+                </tr>
+            `;
+            grandTotal += count;
+        }
+    }
+
+    if(grandTotal === 0) {
+        table.innerHTML = "<tr><td colspan='2' style='text-align:center; padding:20px; color:#999'>لم تبدأ ورد اليوم بعد</td></tr>";
+    }
+
+    // 3. عرض المجاميع (العدد + الوقت)
+    document.getElementById('modalGrandTotal').innerHTML = `
+        <div style="display:flex; justify-content:space-around; align-items:center;">
+            <div>
+                <div style="font-size:0.8rem; color:#777">مجموع التسبيح</div>
+                <div style="color:var(--primary); font-size:1.4rem;">${grandTotal}</div>
+            </div>
+            <div style="border-right:1px solid #ccc; height:30px;"></div>
+            <div>
+                <div style="font-size:0.8rem; color:#777">مجموع الوقت</div>
+                <div style="color:var(--accent); font-size:1.2rem; direction:ltr;">${totalTimeToday}</div>
+            </div>
+        </div>
+        
+        <button onclick="archiveCurrentDay()" style="margin-top:20px; width:100%; padding:10px; background:#37474f; color:white; border:none; border-radius:10px; cursor:pointer;">
+            📁 إنهاء اليوم وحفظ في الأرشيف
+        </button>
+    `;
+
+    document.getElementById('dailyStatsModal').style.display = 'flex';
+}
+function archiveCurrentDay() {
+    if(!confirm("هل أنت متأكد من إنهاء اليوم؟ سيتم تصفير عداد اليوم وحفظه في الأرشيف.")) return;
+
+    // 1. تجميع البيانات
+    let daySummary = {
+        date: new Date().toLocaleDateString('ar-EG'),
+        totalCounts: 0,
+        totalTime: calculateTodayTotalTime(),
+        breakdown: {} // تفاصيل كل ذكر
+    };
+
+    for (let key in appData.zikrs) {
+        const count = appData.zikrs[key].todayCount || 0;
+        if (count > 0) {
+            let option = document.querySelector(`option[value="${key}"]`);
+            let name = option ? option.innerText : key;
+            
+            daySummary.breakdown[name] = count;
+            daySummary.totalCounts += count;
+            
+            // 2. تصفير عداد اليوم لهذا الذكر
+            appData.zikrs[key].todayCount = 0;
+        }
+    }
+
+    if(daySummary.totalCounts === 0) return alert("لا يوجد بيانات اليوم لأرشفتها.");
+
+    // 3. الحفظ في الأرشيف
+    if(!appData.dailyArchive) appData.dailyArchive = [];
+    appData.dailyArchive.unshift(daySummary); // الأحدث في الأول
+
+    saveData();
+    updateDailyTotalDisplay(); // تصفير الرقم العائم
+    document.getElementById('dailyStatsModal').style.display='none'; // غلق النافذة
+    
+    alert(`تم حفظ يوم ${daySummary.date} بنجاح!\nالمجموع: ${daySummary.totalCounts}\nالوقت: ${daySummary.totalTime}`);
+}
+    // بدء التشغيل
+    // === دوال التايمر والحفظ الجديدة (أضفها في نهاية السكريبت) ===
+
+// 1. تشغيل التايمر التنازلي
+function startCountdown() {
+    const input = document.getElementById('countdownInput'); // تأكد إنك ضفت Input في الـ HTML بالاسم ده
+    const display = document.getElementById('countdownDisplay'); // وتأكد إنك ضفت span للعرض بالاسم ده
+    
+    let minutes = parseInt(input.value);
+    if (!minutes || minutes <= 0) return alert("أدخل الوقت بالدقائق");
+
+    clearInterval(countdownInterval); // وقف أي تايمر قديم
+    let secondsLeft = minutes * 60;
+
+    countdownInterval = setInterval(() => {
+        secondsLeft--;
+        const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
+        const s = (secondsLeft % 60).toString().padStart(2, '0');
+        if(display) display.innerText = `${m}:${s}`;
+
+        if (secondsLeft <= 0) {
+            clearInterval(countdownInterval);
+            if(display) display.innerText = "انتهى";
+            playSound('celebrate');
+            alert("⏰ انتهى الوقت!");
+            manualSaveSession(); // حفظ تلقائي لما الوقت يخلص
+        }
+    }, 1000);
+}
+
+// 2. حفظ الجلسة (يدوي وتلقائي)
+function manualSaveSession() {
+    // تجميع تفاصيل الأذكار (مثلاً: استغفار (100)، صلاة (50))
+    let detailsText = "";
+    let totalSession = 0;
+
+    for (let [key, count] of Object.entries(sessionZikrTracker)) {
+        let option = document.querySelector(`option[value="${key}"]`);
+        let name = option ? option.innerText : key;
+        detailsText += `${name} (${count})، `;
+        totalSession += count;
+    }
+
+    if (totalSession === 0) return; // لو مسبحش مفيش داعي للحفظ
+
+    // تنظيف النص
+    detailsText = detailsText.slice(0, -2);
+
+    // تجهيز السجل
+    const timerEl = document.getElementById('sessionTimer');
+    const entry = {
+        date: new Date().toLocaleDateString('ar-EG'),
+        time: new Date().toLocaleTimeString('ar-EG'),
+        details: detailsText, // هنا التفاصيل الجديدة
+        total: totalSession,
+        duration: timerEl ? timerEl.innerText : "00:00"
+    };
+
+    // الإضافة للسجل
+    if (!appData.historyList) appData.historyList = [];
+    appData.historyList.unshift(entry);
+    if(appData.historyList.length > 50) appData.historyList.pop();
+    
+    // تصفير الجلسة والتايمر
+    sessionZikrTracker = {}; // فضي الذاكرة المؤقتة
+    sessionStartTime = Date.now(); // صفر وقت الجلسة
+    
+    saveData(); // احفظ في المتصفح
+
+    // لو الضغط يدوي (مش تلقائي) طلع رسالة وتحديث
+    if(event && event.type === 'click') {
+        alert("تم حفظ الجلسة وتصفير الوقت ✅");
+        toggleHistoryModal();
+    }
+}
+
+// 3. حفظ تلقائي عند غلق الموقع
+window.addEventListener('beforeunload', function () {
+    manualSaveSession();
+});
+    init();
+// === نظام إشعارات الأدعية العشوائية ===
+
+// 1. قائمة الأدعية (يمكنك زيادتها كما تشاء)
+const DUAS = [
+    "اللهم إنك عفو تحب العفو فاعف عنا",
+    "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة",
+    "اللهم إني أسألك الهدى والتقى والعفاف والغنى",
+    "يا مقلب القلوب ثبت قلبي على دينك",
+    "اللهم صل وسلم على نبينا محمد",
+    "سبحان الله وبحمده، سبحان الله العظيم",
+    "لا إله إلا أنت سبحانك إني كنت من الظالمين",
+    "اللهم اغفر لي ولوالدي وللمؤمنين",
+    "رب اجعلني مقيم الصلاة ومن ذريتي",
+    "اللهم اكفني بحلالك عن حرامك",
+    "رضيت بالله رباً وبالإسلام ديناً",
+    "اللهم أعني على ذكرك وشكرك وحسن عبادتك"
+];
+
+// 2. دالة إظهار الدعاء
+function showRandomDua() {
+    const container = document.getElementById('duaContainer');
+    
+    // إنشاء عنصر الدعاء
+    const duaEl = document.createElement('div');
+    duaEl.className = 'dua-toast';
+    duaEl.innerText = DUAS[Math.floor(Math.random() * DUAS.length)];
+    
+    // إضافة صوت خافت جداً (اختياري - "تينغ" بسيط)
+    // playNotificationSound(); 
+
+    // إضافته للصفحة
+    container.appendChild(duaEl);
+
+    // وظيفة الإخفاء
+    const removeDua = () => {
+        duaEl.classList.add('hide'); // تشغيل أنيميشن الخروج
+        duaEl.addEventListener('animationend', () => duaEl.remove()); // الحذف الفعلي بعد انتهاء الحركة
+    };
+
+    // الإخفاء التلقائي بعد 10 ثواني
+    const autoHide = setTimeout(removeDua, 10000);
+
+    // الإخفاء عند الضغط (وإلغاء التايمر التلقائي)
+    duaEl.onclick = () => {
+        clearTimeout(autoHide);
+        removeDua();
+    };
+
+    // تحديد موعد الدعاء القادم (عشوائي بين 15 ثانية و 3 دقائق)
+    scheduleNextDua();
+}
+
+// 3. جدولة الدعاء القادم
+function scheduleNextDua() {
+    // رقم عشوائي بين 15000 (15 ثانية) و 180000 (3 دقائق)
+    // المعادلة: Math.random() * (max - min) + min
+    const randomTime = Math.random() * (180000 - 15000) + 15000;
+    
+    // طباعة الوقت في الكونسول للتجربة (اختياري)
+    // console.log(`الدعاء القادم بعد: ${Math.floor(randomTime/1000)} ثانية`);
+
+    setTimeout(showRandomDua, randomTime);
+}
+
+// 4. تشغيل النظام عند بدء الموقع
+// نضع تأخير بسيط (5 ثواني) لأول دعاء حتى لا يظهر فور فتح الموقع
+setTimeout(scheduleNextDua, 5000);
+// === دالة حساب مجموع أوقات جلسات اليوم ===
+function calculateTodayTotalTime() {
+    let totalSeconds = 0;
+    const todayStr = new Date().toLocaleDateString('ar-EG');
+    
+    // نلف على سجل الجلسات
+    if(appData.historyList) {
+        appData.historyList.forEach(session => {
+            // لو الجلسة كانت النهاردة
+            if(session.date === todayStr) {
+                const parts = session.duration.split(':'); // نفصل الدقائق عن الثواني
+                // parts[0] دقايق، parts[1] ثواني
+                totalSeconds += (parseInt(parts[0]) * 60) + parseInt(parts[1]);
+            }
+        });
+    }
+
+    // تحويل الثواني الكلية لساعات ودقائق
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    
+    // تنسيق الشكل النهائي (مثلاً 01:30:15)
+    return `${h > 0 ? h + 'س ' : ''}${m}د ${s}ث`;
+}
+</script>
+</body>
+</html>
